@@ -1,0 +1,116 @@
+{% extends "quiz/base.html" %}
+
+{% block title %}Ro'yxatdan o'tish — TestLab{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10 col-lg-11">
+        <div class="card auth-card">
+            <div class="row g-0">
+                <div class="col-lg-5 auth-side d-none d-lg-flex flex-column justify-content-center">
+                    <div class="auth-side-content">
+                        <span class="hero-badge mb-3">
+                            <i class="bi bi-patch-question-fill"></i> TestLab
+                        </span>
+                        <h2 class="fw-bold mb-3">Bepul hisob yarating</h2>
+                        <p class="text-white-50 mb-4">
+                            Bir necha soniyada ro'yxatdan o'ting va o'z testingizni yaratishni
+                            yoki tayyor testlarni yechishni boshlang.
+                        </p>
+                        <div class="auth-feature">
+                            <i class="bi bi-plus-circle"></i>
+                            <div>
+                                <div class="fw-semibold">Cheksiz testlar</div>
+                                <div class="small text-white-50">Xohlagancha test yarating va savollar qo'shing.</div>
+                            </div>
+                        </div>
+                        <div class="auth-feature">
+                            <i class="bi bi-shield-check"></i>
+                            <div>
+                                <div class="fw-semibold">To'liq nazorat</div>
+                                <div class="small text-white-50">Faqat siz o'z testingizni tahrirlay va o'chira olasiz.</div>
+                            </div>
+                        </div>
+                        <div class="auth-feature mb-0">
+                            <i class="bi bi-trophy"></i>
+                            <div>
+                                <div class="fw-semibold">Natijalar tarixi</div>
+                                <div class="small text-white-50">Har bir urinish balli va foizi bilan saqlanadi.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7 bg-white p-4 p-md-5">
+                    <div class="mx-auto" style="max-width: 450px;">
+                        <h1 class="h3 fw-bold mb-1">Ro'yxatdan o'tish</h1>
+                        <p class="text-secondary mb-4">Yangi hisob yaratish uchun ma'lumotlarni to'ldiring.</p>
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger border-0">
+                                {% for error in form.non_field_errors %}
+                                    <div><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
+                                {{ form.username }}
+                                {% if form.username.help_text %}
+                                    <div class="form-text">{{ form.username.help_text }}</div>
+                                {% endif %}
+                                {% for error in form.username.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
+                                {{ form.email }}
+                                {% for error in form.email.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label">{{ form.password1.label }}</label>
+                                {{ form.password1 }}
+                                {% if form.password1.help_text %}
+                                    <div class="form-text">{{ form.password1.help_text }}</div>
+                                {% endif %}
+                                {% for error in form.password1.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.password2.id_for_label }}" class="form-label">{{ form.password2.label }}</label>
+                                {{ form.password2 }}
+                                {% if form.password2.help_text %}
+                                    <div class="form-text">{{ form.password2.help_text }}</div>
+                                {% endif %}
+                                {% for error in form.password2.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">
+                                Hisob yaratish <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </form>
+
+                        <p class="text-center text-secondary mt-4 mb-0">
+                            Hisobingiz bormi?
+                            <a href="{% url 'login' %}" class="fw-semibold">Tizimga kiring</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

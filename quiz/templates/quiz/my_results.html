@@ -1,0 +1,101 @@
+{% extends "quiz/base.html" %}
+
+{% block title %}Natijalarim — TestLab{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+    <span class="soft-badge mb-2"><i class="bi bi-graph-up-arrow"></i> Statistika</span>
+    <h1 class="h2 fw-bold mb-1">Natijalarim</h1>
+    <p class="text-secondary mb-0">Siz topshirgan barcha testlar va ularning natijalari.</p>
+</section>
+
+{% if attempts %}
+    <section class="surface-card p-3 p-md-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="small text-secondary">
+                        <th>Test</th>
+                        <th>Natija</th>
+                        <th style="min-width: 150px;">Foiz</th>
+                        <th>Sana</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in attempts %}
+                        <tr>
+                            <td style="min-width: 220px;">
+                                <a href="{% url 'quiz_detail' attempt.quiz.pk %}" class="fw-bold text-dark d-block mb-1">
+                                    {{ attempt.quiz.title }}
+                                </a>
+                                <div class="small text-secondary">
+                                    <i class="bi bi-person me-1"></i>{{ attempt.quiz.author.username }}
+                                </div>
+                            </td>
+                            <td class="fw-bold text-nowrap">{{ attempt.score }}/{{ attempt.total }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar {{ attempt.progress_class }}" style="width: {{ attempt.percentage }}%"></div>
+                                    </div>
+                                    <span class="small fw-semibold">{{ attempt.percentage }}%</span>
+                                </div>
+                            </td>
+                            <td class="small text-secondary text-nowrap">{{ attempt.created_at|date:"d.m.Y H:i" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'quiz_result' attempt.quiz_id attempt.id %}" class="btn btn-sm btn-outline-primary">
+                                    Batafsil
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-4" aria-label="Sahifalar">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Oldingi</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Oldingi</span></li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                        <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Keyingi</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Keyingi</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="empty-state">
+        <span class="empty-state-icon"><i class="bi bi-clipboard-data"></i></span>
+        <h2 class="h5 fw-bold">Hali test topshirmadingiz</h2>
+        <p class="text-secondary mb-3">
+            Mavjud testlardan birini tanlab, bilimingizni sinab ko'ring.
+        </p>
+        <a href="{% url 'home' %}#tests" class="btn btn-primary">
+            <i class="bi bi-play-circle me-1"></i>Testlarni ko'rish
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

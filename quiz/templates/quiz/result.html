@@ -1,0 +1,116 @@
+{% extends "quiz/base.html" %}
+
+{% block title %}Natija: {{ quiz.title }} — TestLab{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Bosh sahifa</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'quiz_detail' quiz.pk %}">{{ quiz.title|truncatechars:30 }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Natija</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <section class="surface-card p-4 p-md-5 mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-md-4 text-center">
+                    <div class="score-ring {{ ring_class }}" style="--p: {{ percentage }};">
+                        <div class="score-ring-inner">
+                            <div class="fw-bold" style="font-size: 2rem; line-height: 1.1;">
+                                {{ attempt.score }}/{{ attempt.total }}
+                            </div>
+                            <div class="text-secondary small fw-semibold">{{ percentage }}%</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8 text-center text-md-start">
+                    <span class="soft-badge mb-2"><i class="bi bi-flag"></i> Test yakunlandi</span>
+                    <h1 class="fw-bold mb-2">{{ result_title }}</h1>
+                    <p class="text-secondary mb-3">{{ result_message }}</p>
+                    <p class="small text-secondary mb-3">
+                        <i class="bi bi-person me-1"></i>{{ attempt.user.username }}
+                        <span class="mx-2">•</span>
+                        <i class="bi bi-calendar3 me-1"></i>{{ attempt.created_at|date:"d.m.Y H:i" }}
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2">
+                        <a href="{% url 'quiz_take' quiz.pk %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Qayta topshirish
+                        </a>
+                        <a href="{% url 'quiz_detail' quiz.pk %}" class="btn btn-outline-primary">
+                            <i class="bi bi-info-circle me-1"></i>Test sahifasi
+                        </a>
+                        {% if attempt.user == user %}
+                            <a href="{% url 'my_results' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-graph-up-arrow me-1"></i>Natijalarim
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="surface-card p-4 p-md-5">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        <i class="bi bi-clipboard-check me-2 text-primary"></i>Javoblar tahlili
+                    </h2>
+                    <p class="text-secondary small mb-0">
+                        To'g'ri javoblar yashil, noto'g'ri tanlangan javoblar qizil rangda.
+                    </p>
+                </div>
+                <span class="soft-badge emerald"><i class="bi bi-check2-circle"></i>{{ attempt.score }} to'g'ri</span>
+            </div>
+
+            {% for item in review %}
+                <div class="border rounded-4 p-3 p-md-4 {% if not forloop.last %}mb-3{% endif %}">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start mb-3">
+                        <div class="d-flex align-items-start gap-2">
+                            <span class="badge rounded-pill text-bg-primary">{{ forloop.counter }}</span>
+                            <div class="fw-semibold">{{ item.question.text|linebreaksbr }}</div>
+                        </div>
+                        {% if item.is_correct %}
+                            <span class="badge text-bg-success"><i class="bi bi-check-lg me-1"></i>To'g'ri</span>
+                        {% else %}
+                            <span class="badge text-bg-danger"><i class="bi bi-x-lg me-1"></i>Noto'g'ri</span>
+                        {% endif %}
+                    </div>
+
+                    {% for option in item.options %}
+                        <div class="review-option {{ option.state }}">
+                            {% if option.state == "correct" %}
+                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            {% elif option.state == "wrong" %}
+                                <i class="bi bi-x-circle-fill text-danger mt-1"></i>
+                            {% else %}
+                                <i class="bi bi-circle text-secondary mt-1"></i>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <span class="fw-bold me-1">{{ option.value }}.</span>{{ option.text }}
+                                {% if option.selected %}
+                                    <span class="badge text-bg-light border ms-1">Siz tanladingiz</span>
+                                {% endif %}
+                                {% if option.state == "correct" %}
+                                    <span class="badge text-bg-success ms-1">To'g'ri javob</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    {% if not item.is_correct and item.selected %}
+                        <div class="small text-secondary mt-2">
+                            Sizning javobingiz: <strong>{{ item.selected_text }}</strong>
+                        </div>
+                    {% elif not item.is_correct %}
+                        <div class="small text-secondary mt-2">Bu savolga javob belgilanmagan.</div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-secondary mb-0">Bu testda savollar mavjud emas.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

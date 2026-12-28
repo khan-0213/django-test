@@ -1,0 +1,97 @@
+{% extends "quiz/base.html" %}
+
+{% block title %}{{ quiz.title }} — Test yechish{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Bosh sahifa</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'quiz_detail' quiz.pk %}">{{ quiz.title|truncatechars:30 }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Test yechish</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <section class="surface-card p-4 p-md-5 mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center">
+                <div>
+                    <span class="soft-badge mb-2"><i class="bi bi-pencil-square"></i> Test rejimi</span>
+                    <h1 class="h3 fw-bold mb-2">{{ quiz.title }}</h1>
+                    <p class="text-secondary mb-0">
+                        {{ quiz.description|default:"Har bir savolga diqqat bilan javob bering." }}
+                    </p>
+                </div>
+                <div class="text-md-end flex-shrink-0">
+                    <div class="stat-value">{{ question_count }}</div>
+                    <div class="stat-label">Savol</div>
+                </div>
+            </div>
+
+            <div class="alert alert-light border mt-4 mb-0 small">
+                <i class="bi bi-info-circle text-primary me-1"></i>
+                Har bir savolda faqat bitta javobni tanlang. Barcha savollarga javob berganingizdan
+                so'ng «Testni yakunlash» tugmasini bosing.
+            </div>
+        </section>
+
+        <form method="post" id="take-quiz-form">
+            {% csrf_token %}
+
+            {% for row in rows %}
+                <section class="surface-card p-3 p-md-4 mb-3 {% if row.missing %}border-danger{% endif %}">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <span class="badge rounded-pill text-bg-primary fs-6">{{ forloop.counter }}</span>
+                        <h2 class="h6 fw-bold mb-0 pt-1">{{ row.question.text|linebreaksbr }}</h2>
+                    </div>
+
+                    <div>
+                        {% for value, text in row.question.options %}
+                            <label class="option-item d-flex align-items-center gap-3 p-3 border rounded-3 mb-2"
+                                   for="q_{{ row.question.id }}_{{ value }}">
+                                <input class="form-check-input mt-0 flex-shrink-0" type="radio"
+                                       name="q_{{ row.question.id }}"
+                                       id="q_{{ row.question.id }}_{{ value }}"
+                                       value="{{ value }}"
+                                       {% if row.selected == value %}checked{% endif %}
+                                       required>
+                                <span>
+                                    <span class="fw-bold text-primary me-2">{{ value }}.</span>{{ text }}
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    {% if row.missing %}
+                        <div class="text-danger small mt-2">
+                            <i class="bi bi-exclamation-circle me-1"></i>Bu savolga javob belgilanmagan.
+                        </div>
+                    {% endif %}
+                </section>
+            {% endfor %}
+
+            <div class="d-flex flex-column-reverse flex-sm-row justify-content-between gap-2 mt-4">
+                <a href="{% url 'quiz_detail' quiz.pk %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left me-1"></i>Bekor qilish
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg" id="finish-quiz">
+                    <i class="bi bi-check2-circle me-2"></i>Testni yakunlash
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const takeQuizForm = document.getElementById("take-quiz-form");
+    if (takeQuizForm) {
+        takeQuizForm.addEventListener("submit", (event) => {
+            if (!window.confirm("Testni yakunlashni tasdiqlaysizmi?")) {
+                event.preventDefault();
+            }
+        });
+    }
+</script>
+{% endblock %}

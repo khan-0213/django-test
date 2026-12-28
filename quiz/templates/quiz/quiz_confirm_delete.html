@@ -1,0 +1,41 @@
+{% extends "quiz/base.html" %}
+
+{% block title %}Testni o'chirish — TestLab{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Bosh sahifa</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'quiz_detail' quiz.pk %}">{{ quiz.title|truncatechars:30 }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">O'chirish</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <section class="surface-card p-4 p-md-5 text-center">
+            <span class="empty-state-icon bg-danger-subtle text-danger"><i class="bi bi-trash3"></i></span>
+            <h1 class="h3 fw-bold mb-2">Testni o'chirishni tasdiqlaysizmi?</h1>
+            <p class="text-secondary mb-4">
+                «<strong>{{ quiz.title }}</strong>» testi, unga tegishli barcha savollar va
+                topshirilgan natijalar butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi.
+            </p>
+
+            <div class="alert alert-warning border-0 text-start small">
+                <div><i class="bi bi-question-circle me-1"></i> Savollar soni: <strong>{{ quiz.question_count }} ta</strong></div>
+                <div><i class="bi bi-people me-1"></i> Topshirilgan urinishlar: <strong>{{ quiz.attempt_count }} ta</strong></div>
+            </div>
+
+            <form method="post" class="d-flex flex-column-reverse flex-sm-row justify-content-center gap-2 mt-4">
+                {% csrf_token %}
+                <a href="{% url 'quiz_detail' quiz.pk %}" class="btn btn-outline-secondary btn-lg">
+                    Bekor qilish
+                </a>
+                <button type="submit" class="btn btn-danger btn-lg">
+                    <i class="bi bi-trash me-2"></i>Ha, o'chirish
+                </button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

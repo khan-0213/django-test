@@ -1,0 +1,229 @@
+{% extends "quiz/base.html" %}
+
+{% block title %}TestLab — Onlayn testlar yaratish va topshirish{% endblock %}
+
+{% block content %}
+<section class="hero mb-4 mb-lg-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7 hero-content">
+            <span class="hero-badge">
+                <i class="bi bi-stars"></i> Bilimingizni sinab ko'ring
+            </span>
+            <h1 class="hero-title mt-3 mb-3">
+                Onlayn testlar —<br>tez, qulay va qiziqarli
+            </h1>
+            <p class="hero-text mb-4">
+                O'z testingizni yarating, savollar qo'shing va do'stlaringizni sinab ko'ring.
+                Yoki tayyor testlarni yechib, natijangizni darhol bilib oling.
+            </p>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'quiz_create' %}" class="btn btn-light btn-lg fw-bold text-primary px-4">
+                        <i class="bi bi-plus-circle me-2"></i>Test yaratish
+                    </a>
+                    <a href="#tests" class="btn btn-outline-light btn-lg px-4">Testlarni ko'rish</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg fw-bold text-primary px-4">
+                        <i class="bi bi-person-plus me-2"></i>Ro'yxatdan o'tish
+                    </a>
+                    <a href="#tests" class="btn btn-outline-light btn-lg px-4">Testlarni ko'rish</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="position-relative d-none d-md-block">
+                <div class="hero-visual">
+                    <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <div class="hero-float-card">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success"
+                          style="width: 28px; height: 28px;">
+                        <i class="bi bi-check-lg"></i>
+                    </span>
+                    Natijani darhol biling
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-5">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-card-sm">
+            <span class="stat-icon indigo"><i class="bi bi-journal-check"></i></span>
+            <div>
+                <div class="stat-value">{{ stats.quizzes }}</div>
+                <div class="stat-label">Testlar</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-card-sm">
+            <span class="stat-icon violet"><i class="bi bi-patch-question"></i></span>
+            <div>
+                <div class="stat-value">{{ stats.questions }}</div>
+                <div class="stat-label">Savollar</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-card-sm">
+            <span class="stat-icon pink"><i class="bi bi-lightning-charge"></i></span>
+            <div>
+                <div class="stat-value">{{ stats.attempts }}</div>
+                <div class="stat-label">Topshirilgan testlar</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-card-sm">
+            <span class="stat-icon emerald"><i class="bi bi-people"></i></span>
+            <div>
+                <div class="stat-value">{{ stats.users }}</div>
+                <div class="stat-label">Foydalanuvchilar</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="tests">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div>
+            <span class="soft-badge mb-2"><i class="bi bi-grid-3x3-gap"></i> Kutubxona</span>
+            <h2 class="fw-bold mb-1">Mavjud testlar</h2>
+            <p class="text-secondary mb-0">O'zingizga mos testni tanlang va bilimingizni sinab ko'ring.</p>
+        </div>
+
+        <form method="get" action="{% url 'home' %}#tests"
+              class="d-flex flex-wrap flex-sm-nowrap gap-2 w-100" style="max-width: 470px;" role="search">
+            <div class="input-group flex-grow-1" style="min-width: 200px;">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="bi bi-search text-secondary"></i>
+                </span>
+                <input type="search" name="q" value="{{ query }}" class="form-control border-start-0"
+                       placeholder="Test nomi yoki muallif..." aria-label="Testlarni qidirish">
+            </div>
+            <button type="submit" class="btn btn-primary px-3 flex-shrink-0">Qidirish</button>
+            {% if query %}
+                <a href="{% url 'home' %}#tests" class="btn btn-outline-secondary flex-shrink-0">Tozalash</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if query %}
+        <p class="text-secondary">
+            «<strong>{{ query }}</strong>» bo'yicha {{ page_obj.paginator.count }} ta natija topildi.
+        </p>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for quiz in quizzes %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="quiz-card">
+                    <div class="card-body p-4 d-flex flex-column h-100">
+                        <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                            <span class="quiz-icon"><i class="bi bi-journal-text"></i></span>
+                            <div class="d-flex flex-wrap justify-content-end gap-1">
+                                <span class="soft-badge">
+                                    <i class="bi bi-list-check"></i>{{ quiz.question_total }} savol
+                                </span>
+                                <span class="soft-badge pink">
+                                    <i class="bi bi-people"></i>{{ quiz.attempt_total }} urinish
+                                </span>
+                            </div>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            <a href="{% url 'quiz_detail' quiz.pk %}" class="text-dark">{{ quiz.title }}</a>
+                        </h3>
+                        <p class="text-secondary small flex-grow-1 mb-3">
+                            {{ quiz.description|default:"Tavsif kiritilmagan."|truncatechars:115 }}
+                        </p>
+
+                        <div class="d-flex align-items-center justify-content-between small text-secondary mb-3">
+                            <span><i class="bi bi-person me-1"></i>{{ quiz.author.username }}</span>
+                            <span><i class="bi bi-calendar3 me-1"></i>{{ quiz.created_at|date:"d.m.Y" }}</span>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-auto">
+                            <a href="{% url 'quiz_detail' quiz.pk %}" class="btn btn-outline-primary flex-fill">
+                                Batafsil
+                            </a>
+                            {% if quiz.question_total %}
+                                {% if user.is_authenticated %}
+                                    <a href="{% url 'quiz_take' quiz.pk %}" class="btn btn-primary flex-fill">
+                                        <i class="bi bi-play-fill me-1"></i>Boshlash
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'login' %}?next={% url 'quiz_take' quiz.pk %}" class="btn btn-primary flex-fill">
+                                        <i class="bi bi-play-fill me-1"></i>Boshlash
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="button" class="btn btn-secondary flex-fill" disabled>Savol yo'q</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <span class="empty-state-icon"><i class="bi bi-search"></i></span>
+                    <h3 class="h5 fw-bold">{% if query %}Hech narsa topilmadi{% else %}Hali testlar yo'q{% endif %}</h3>
+                    <p class="text-secondary mb-3">
+                        {% if query %}
+                            Boshqa so'z bilan qidirib ko'ring yoki qidiruvni tozalang.
+                        {% else %}
+                            Birinchi bo'lib o'z testingizni yarating va bilimingizni sinab ko'ring.
+                        {% endif %}
+                    </p>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'quiz_create' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>Test yaratish
+                        </a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-primary">Ro'yxatdan o'tish</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-4" aria-label="Sahifalar">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}#tests">
+                            Oldingi
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Oldingi</span></li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                        <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query|urlencode }}{% endif %}#tests">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}#tests">
+                            Keyingi
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Keyingi</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}
